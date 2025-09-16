@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>GhostXvloid App</title>
+  <style>
+    * {
+      box-sizing: border-box;
+}
+
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: #fff;
+      color: #333;
+}
+
+.screen {
+      display: none;
+      height: 100vh;
+      width: 100vw;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+}
+
+.active {
+      display: flex;
+      flex-direction: column;
+}
+
+.panel {
+      background: rgba(255, 255, 255, 0.6);
+      backdrop-filter: blur(12px);
+      border-radius: 20px;
+      padding: 30px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+      width: 320px;
+      text-align: center;
+}
+
+.panel h2 {
+      color: #d4af37;
+      margin-bottom: 20px;
+}
+
+    input, select, textarea {
+      width: 100%;
+      padding: 12px;
+      margin: 10px 0;
+      border-radius: 12px;
+      border: 1px solid #ccc;
+      font-size: 15px;
+      background: rgba(255,255,255,0.8);
+      box-shadow: inset 0 0 5px rgba(0,0,0,0.05);
+}
+
+.btn {
+      background: linear-gradient(to right, #f9d423, #ff4e50);
+      color: white;
+      padding: 12px;
+      margin: 10px 0;
+      border: none;
+      border-radius: 12px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: transform 0.2s;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+
+.btn:hover {
+      transform: scale(1.05);
+}
+
+.button-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 20px;
+}
+
+.menu-icon {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      cursor: pointer;
+      font-size: 24px;
+      background: rgba(255,255,255,0.6);
+      padding: 8px 12px;
+      border-radius: 12px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+}
+
+.menu-panel {
+      position: absolute;
+      top: 60px;
+      left: 20px;
+      background: rgba(255,255,255,0.9);
+      border-radius: 12px;
+      padding: 10px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      display: none;
+      flex-direction: column;
+}
+
+.menu-panel button {
+      background: none;
+      border: none;
+      padding: 8px;
+      text-align: left;
+      font-weight: bold;
+      cursor: pointer;
+      color: #333;
+}
+
+.menu-panel button:hover {
+      color: #ff4e50;
+}
+  </style>
+</head>
+<body>
+
+<!-- Halaman Login -->
+<div id="loginScreen" class="screen active">
+  <div class="panel">
+    <h2>Masukkan Username</h2>
+    <input type="text" id="username" placeholder="Username">
+    <button class="btn" onclick="enterApp()">Masuk</button>
+  </div>
+</div>
+
+<!-- Halaman Utama -->
+<div id="mainScreen" class="screen">
+  <div class="menu-icon" onclick="toggleMenu()">☰</div>
+  <div class="menu-panel" id="menuPanel">
+    <button onclick="goToAttack()">➡️ Attack</button>
+    <button onclick="showProfile()">👤 Profil</button>
+  </div>
+  <div class="panel">
+    <h2 id="welcomeText"></h2>
+    <div class="button-grid">
+      <button class="btn" onclick="goToAttack()">Attack</button>
+      <button class="btn" onclick="logout()">Logout</button>
+    </div>
+  </div>
+</div>
+
+<!-- Halaman Attack -->
+<div id="attackScreen" class="screen">
+  <div class="menu-icon" onclick="toggleMenu()">☰</div>
+  <div class="menu-panel" id="menuPanelAttack">
+    <button onclick="showScreen('mainScreen')">🏠 Beranda</button>
+    <button onclick="showProfile()">👤 Profil</button>
+  </div>
+  <div class="panel">
+    <h2>Attack </h2>
+    <textarea id="number" placeholder="Target number (e.g. +62812...)"></textarea>
+    <select id="attackOption">
+      <option value="">-- Select bug --</option>
+      <option value="delay invis">Delay Invis</option>
+      <option value="force close">Force Close</option>
+      <option value="crash iphone">Crash Iphone</option>
+    </select>
+    <button class="btn" onclick="sendAttack()">▶Send bug</button>
+  </div>
+</div>
+
+<script>
+  let currentUser = "";
+
+  function enterApp() {
+    const user = document.getElementById("username").value.trim();
+    if (user === "") {
+      alert("Masukkan username terlebih dahulu.");
+      return;
+}
+    currentUser = user;
+    document.getElementById("welcomeText").innerText = `Ola ${user}, Welcome To GhostXvloid App`;
+    showScreen("mainScreen");
+}
+
+  function goToAttack() {
+    showScreen("attackScreen");
+}
+
+  function sendAttack() {
+    const text = document.getElementById("number").value.trim();
+    const option = document.getElementById("attackOption").value;
+    if (text === "" || option === "") {
+      alert("Isi target dan type bug terlebih dahulu.");
+      return;
+}
+    alert(`Attack berhasil dikirim! ✅\nTarget: ${text}\nType: ${option}`);
+    document.getElementById("number").value = "";
+    document.getElementById("attackOption").value = "";
+    showScreen("mainScreen");
+}
+
+  function logout() {
+    currentUser = "";
+    document.getElementById("username").value = "";
+    showScreen("loginScreen");
+}
+
+  function showScreen(id) {
+    document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+    document.getElementById(id).classList.add("active");
+    closeMenus();
+}
+
+  function toggleMenu() {
+    const currentScreen = document.querySelector(".screen.active");
+    const menu = currentScreen.querySelector(".menu-panel");
+    menu.style.display = menu.style.display === "flex"? "none": "flex";
+}
+
+  function closeMenus() {
+    document.querySelectorAll(".menu-panel").forEach(m => m.style.display = "none");
+}
+
+  function showProfile() {
+    alert(`member: ${currentUser} 😎👋
+JANGAN DISALAH GUNAKAN!!`);
+    closeMenus();
+}
+</script>
+
+</body>
+</html>
